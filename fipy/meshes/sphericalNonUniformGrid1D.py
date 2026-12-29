@@ -23,7 +23,7 @@ class SphericalNonUniformGrid1D(NonUniformGrid1D):
         >>> print(mesh.cellCenters)
         [[ 0.5  2.   4.5]]
 
-        >>> print(numerix.allclose(mesh.cellVolumes, (0.5, 13., 94.5))) # doctest: +PROCESSOR_0
+        >>> print(numerix.allclose(mesh.cellVolumes, (1. / 3., 26. / 3., 63.))) # doctest: +PROCESSOR_0
         True
 
         >>> mesh = SphericalNonUniformGrid1D(nx = 2, dx = (1, 2, 3))
@@ -34,7 +34,7 @@ class SphericalNonUniformGrid1D(NonUniformGrid1D):
         >>> mesh = SphericalNonUniformGrid1D(nx=2, dx=(1., 2.)) + ((1.,),)
         >>> print(mesh.cellCenters)
         [[ 1.5  3. ]]
-        >>> print(numerix.allclose(mesh.cellVolumes, (3.5, 28))) # doctest: +PROCESSOR_0
+        >>> print(numerix.allclose(mesh.cellVolumes, (7. / 3., 56. / 3.))) # doctest: +PROCESSOR_0
         True
 
     """
@@ -61,7 +61,7 @@ class SphericalNonUniformGrid1D(NonUniformGrid1D):
         return self._calcFaceCenters()[0] * self._calcFaceCenters()[0]
 
     def _calcCellVolumes(self):
-        return super(SphericalNonUniformGrid1D, self)._calcCellVolumes() / 2.
+        return super(SphericalNonUniformGrid1D, self)._calcCellVolumes() / 3.
 
     def _translate(self, vector):
         return SphericalNonUniformGrid1D(dx=self.args['dx'], nx=self.args['nx'],
@@ -91,6 +91,12 @@ class SphericalNonUniformGrid1D(NonUniformGrid1D):
         If the above types aren't correct, the divergence operator's value can be a `binOp`
 
             >>> print(isinstance(CellVariable(mesh=m).arithmeticFaceValue.divergence.value, numerix.ndarray))
+            True
+
+        The cell volumes must be consistent with the face areas, such that
+        the divergence of the position vector is 3.
+
+            >>> print(numerix.allclose(m.faceCenters.divergence, 3.))
             True
 
         """
